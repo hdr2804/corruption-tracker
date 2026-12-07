@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Ledger — U.S. Political Corruption Tracker (since January 2025)</title>
+<meta name="description" content="A searchable, sourced database of U.S. political corruption, conflicts of interest and abuses of power since January 20, 2025 — every entry labelled allegation, documented fact, investigation, charge, conviction or official finding, with a link to its source. Free downloadable dataset.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Open Ledger — U.S. Political Corruption Tracker">
+<meta property="og:description" content="Searchable, sourced records of corruption, conflicts of interest and abuse of power since Jan 20, 2025. Every entry labelled and linked to its source. Made for poidh bounty #1577.">
+<meta property="og:image" content="https://hdr2804.github.io/corruption-tracker/og.png">
+<meta property="og:url" content="https://hdr2804.github.io/corruption-tracker/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Open Ledger — U.S. Political Corruption Tracker">
+<meta name="twitter:description" content="A sourced, labelled, searchable database of U.S. political corruption since Jan 20, 2025. Made for poidh bounty #1577.">
+<meta name="twitter:image" content="https://hdr2804.github.io/corruption-tracker/og.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1c2430; --paper:#f7f3ea; --card:#fffdf8; --navy:#1f3350; --red:#b3402f;
+  --gold:#c89212; --line:#ddd3bd; --muted:#5c6656;
+  --s-allegation:#8a6d1d; --s-fact:#1f5fa8; --s-investigation:#7a3ea8;
+  --s-charged:#c2520a; --s-convicted:#b3402f; --s-finding:#1d7a4f;
+}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--paper);color:var(--ink)}
+a{color:var(--navy)}
+header{background:var(--navy);color:#f3ecd9;padding:34px 20px 26px;border-bottom:6px solid var(--gold)}
+.wrap{max-width:1120px;margin:0 auto}
+.kicker{font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#d9b45c}
+h1{font-size:46px;line-height:1.05;margin:8px 0 6px;font-weight:700}
+.sub{font-size:17px;line-height:1.5;max-width:760px;color:#e8e0c8}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 16px;font-family:Helvetica,Arial,sans-serif}
+.stat b{display:block;font-size:26px;color:#fff}
+.stat span{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#cfc39f}
+.controls{position:sticky;top:0;background:var(--paper);padding:16px 20px 12px;border-bottom:2px solid var(--line);z-index:5}
+.controls .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{font-family:Helvetica,Arial,sans-serif;font-size:15px;padding:10px 12px;border:2px solid var(--navy);border-radius:8px;background:#fff}
+input[type=search]{flex:1 1 260px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:2px solid var(--navy);background:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff}
+.btn{font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;padding:10px 16px;border-radius:8px;border:2px solid var(--navy);background:var(--gold);color:#1c2430;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff}
+main{padding:22px 20px 10px}
+.count{font-family:Helvetica,Arial,sans-serif;font-size:14px;color:var(--muted);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--navy);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:20px;line-height:1.2}
+.role{font-family:Helvetica,Arial,sans-serif;font-size:13px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{font-family:Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#fff;border-radius:999px;padding:4px 10px}
+.b-Allegation{background:var(--s-allegation)} .b-Documented{background:var(--s-fact)}
+.b-Under{background:var(--s-investigation)} .b-Charged{background:var(--s-charged)}
+.b-Convicted{background:var(--s-convicted)} .b-Official{background:var(--s-finding)}
+.tag{font-family:Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;border:1.5px solid var(--navy);border-radius:999px;padding:3px 9px;color:var(--navy)}
+.date{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:var(--muted);margin-left:auto}
+.summary{font-size:15.5px;line-height:1.45}
+.src{margin-top:auto;font-family:Helvetica,Arial,sans-serif;font-size:13px}
+.src a{font-weight:700;text-decoration:none;border-bottom:2px solid var(--gold)}
+.legend{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:26px 0}
+.legend h2,.howto h2{font-size:22px;margin-bottom:8px}
+.legend p,.howto p,.howto li{font-size:15.5px;line-height:1.55}
+.legend ul{list-style:none;margin-top:8px}
+.legend li{margin:5px 0;font-size:15px}
+.howto{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 26px}
+.howto ul{margin:6px 0 0 20px}
+footer{border-top:2px solid var(--line);padding:20px;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;color:var(--muted);line-height:1.6}
+.empty{font-family:Helvetica,Arial,sans-serif;color:var(--muted);padding:30px 0}
+@media (max-width:640px){h1{font-size:34px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Open Ledger · Accountability Database</div>
+    <h1>U.S. Political Corruption Tracker</h1>
+    <p class="sub">Corruption, conflicts of interest and abuses of power involving the Trump administration and Republican officials since <b>January 2025</b> — organised into a structured, searchable database. Every record is labelled by evidentiary status and linked to its original source so you can verify it yourself.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <input type="search" id="q" placeholder="Search people, summaries, sources… (e.g. pardon, crypto, Qatar)">
+    <select id="cat"><option value="">All categories</option></select>
+    <select id="person"><option value="">All people</option></select>
+    <a class="btn" href="data.json" download>⬇ Dataset (JSON)</a>
+    <a class="btn alt" href="data.csv" download>⬇ Dataset (CSV)</a>
+  </div>
+  <div class="wrap"><div class="chips" id="chips"></div></div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="count" id="count"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>No records match those filters.</div>
+
+    <section class="legend">
+      <h2>How to read the labels</h2>
+      <p>Every entry carries one status. The label describes how solid the record is — not whether it matters.</p>
+      <ul>
+        <li><span class="badge b-Allegation">Allegation</span> — reported by credible sources but not proven or adjudicated.</li>
+        <li><span class="badge b-Documented">Documented fact</span> — the event itself is on the public record (a signed deal, a pardon, a filing, a dinner that happened).</li>
+        <li><span class="badge b-Under">Under investigation</span> — a formal inquiry by Congress, an inspector general, a regulator or law enforcement is open.</li>
+        <li><span class="badge b-Charged">Charged</span> — criminal charges or a formal enforcement action have been filed.</li>
+        <li><span class="badge b-Convicted">Convicted / adjudicated</span> — a court or adjudicative body has ruled.</li>
+        <li><span class="badge b-Official">Official finding</span> — a court, inspector general, ethics body or regulator has issued a formal determination.</li>
+      </ul>
+    </section>
+
+    <section class="howto">
+      <h2>Methodology</h2>
+      <ul>
+        <li><b>Scope:</b> events from January 2025 onward — starting with the pre-inauguration memecoin launches — involving Donald Trump, his family businesses, his administration, and Republican officials.</li>
+        <li><b>Sources:</b> primary documents (DOJ releases, court filings, ethics disclosures) and established investigative reporting (Reuters, AP, ProPublica, CREW, major national outlets). Each record links to the source it came from; summaries are one-line factual compressions of that source, not new claims.</li>
+        <li><b>Attribution:</b> this tracker amplifies the work of the journalists and watchdogs cited — follow the source links and support them. Nothing here implies any source's endorsement.</li>
+        <li><b>Updates:</b> the dataset is a single structured file (<a href="data.json">data.json</a> / <a href="data.csv">data.csv</a>); new reporting is added as new records with their own dates, statuses and sources, so the file can be re-published on a repeatable cycle.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    Open Ledger is a free, open-source public resource. Code &amp; data: <a href="https://github.com/hdr2804/corruption-tracker">github.com/hdr2804/corruption-tracker</a> ·
+    Built for <a href="https://poidh.xyz/base/bounty/1577">poidh bounty #1577</a> (“Build an American Political Corruption Tracker”). ·
+    Entries summarise their linked sources; verify before citing.
+  </div>
+</footer>
+
+<script>
+const STATUSES = ["Allegation","Documented fact","Under investigation","Charged","Convicted/adjudicated","Official finding"];
+let DATA = [], activeStatus = "";
+const $ = id => document.getElementById(id);
+const badgeClass = s => "b-" + s.split(" ")[0];
+function fmtDate(iso){ const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"}); }
+function renderStats(){
+  const by = {}; STATUSES.forEach(s => by[s] = 0); DATA.forEach(e => by[e.status]++);
+  $("stats").innerHTML =
+    `<div class="stat"><b>${DATA.length}</b><span>sourced records</span></div>` +
+    STATUSES.filter(s => by[s]).map(s => `<div class="stat"><b>${by[s]}</b><span>${s}</span></div>`).join("") +
+    `<div class="stat"><b>${new Set(DATA.map(e=>e.person)).size}</b><span>people tracked</span></div>`;
+}
+function renderFilters(){
+  const cats = [...new Set(DATA.map(e=>e.category))].sort();
+  $("cat").innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option>${c}</option>`).join("");
+  const people = [...new Set(DATA.map(e=>e.person))].sort();
+  $("person").innerHTML = '<option value="">All people</option>' + people.map(p=>`<option>${p}</option>`).join("");
+  $("chips").innerHTML = ["", ...STATUSES].map(s =>
+    `<button class="chip" data-s="${s}" aria-pressed="${s===activeStatus}">${s || "All statuses"}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(ch => ch.onclick = () => { activeStatus = ch.dataset.s; renderFilters(); render(); });
+}
+function render(){
+  const q = $("q").value.trim().toLowerCase(), cat = $("cat").value, person = $("person").value;
+  const rows = DATA.filter(e =>
+    (!activeStatus || e.status === activeStatus) &&
+    (!cat || e.category === cat) &&
+    (!person || e.person === person) &&
+    (!q || (e.person+" "+e.role+" "+e.summary+" "+e.source_name+" "+e.category).toLowerCase().includes(q))
+  );
+  $("count").textContent = `Showing ${rows.length} of ${DATA.length} records`;
+  $("empty").hidden = rows.length > 0;
+  $("grid").innerHTML = rows.map(e => `
+    <article class="card">
+      <div><h3>${e.person}</h3><div class="role">${e.role}</div></div>
+      <p class="summary">${e.summary}</p>
+      <div class="meta">
+        <span class="badge ${badgeClass(e.status)}">${e.status}</span>
+        <span class="tag">${e.category}</span>
+        <span class="date">${fmtDate(e.date)}</span>
+      </div>
+      <div class="src">Source: <a href="${e.source_url}" target="_blank" rel="noopener">${e.source_name}</a></div>
+    </article>`).join("");
+}
+fetch("data.json").then(r => r.json()).then(d => {
+  DATA = d.sort((a,b) => b.date.localeCompare(a.date));
+  renderStats(); renderFilters(); render();
+});
+$("q").addEventListener("input", render);
+$("cat").addEventListener("change", render);
+$("person").addEventListener("change", render);
+</script>
+</body>
+</html>
